@@ -190,7 +190,7 @@ async function build() {
   const runtimeBody = stripExportKeywords(stripImports(readSource(RUNTIME_FILE)))
     .replace('function createBrowserRuntime(core = coreApi)', 'function createBrowserRuntime(core)');
 
-  const banner = '/* AdaptLayout v1.0.0 | MIT License | https://github.com/yinrong/adaptlayout */\n';
+  const banner = '/* AdaptLayout v1.0.1 | MIT License | https://github.com/yinrong/adaptlayout */\n';
 
   // 1. ESM Core Bundle
   const esmCore = `${banner}${coreBody}

@@ -1,4 +1,4 @@
-/* AdaptLayout v1.0.0 | MIT License | https://github.com/yinrong/adaptlayout */
+/* AdaptLayout v1.0.1 | MIT License | https://github.com/yinrong/adaptlayout */
 (function (root, factory) {
 var api = factory();
 if (typeof module !== 'undefined' && module.exports) {
@@ -12,7 +12,7 @@ api.init();
 }
 })(typeof window !== 'undefined' ? window : globalThis, function () {
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const GSTD_VERSION = 'G-STD-1.0';
 const PROFILES = [
 'wide-short-outer',
@@ -1365,6 +1365,23 @@ if (p.path && path && path.endsWith(p.path)) return String(p.id);
 }
 return '';
 }
+function sanitizeCssSelector(sel) {
+if (typeof sel !== 'string') return '';
+const trimmed = sel.trim();
+if (!trimmed || trimmed.length > 160) return '';
+if (/[{};@\r\n\0<>]/.test(trimmed)) return '';
+if (/url\s*\(|expression\s*\(|@import|behavior\s*:/i.test(trimmed)) return '';
+return trimmed;
+}
+function isStudioFrame() {
+if (typeof window === 'undefined') return false;
+return window.__ADAPTLAYOUT_STUDIO_FRAME__ === true && Boolean(window.parent && window.parent !== window);
+}
+function getSameOrigin() {
+if (typeof window === 'undefined' || !window.location) return '';
+const origin = window.location.origin;
+return origin && origin !== 'null' ? origin : '';
+}
 function ensureTriageStyle(hiddenSelectors) {
 if (typeof document === 'undefined') return;
 let styleEl = document.getElementById('adaptlayout-triage-style');
@@ -1374,8 +1391,11 @@ styleEl.id = 'adaptlayout-triage-style';
 const parent = document.head || document.documentElement;
 if (parent) parent.appendChild(styleEl);
 }
-const cssText = Array.isArray(hiddenSelectors) && hiddenSelectors.length > 0
-? hiddenSelectors.map((sel) => `${sel} { display: none !important; }`).join('\n')
+const safeSelectors = Array.isArray(hiddenSelectors)
+? hiddenSelectors.map(sanitizeCssSelector).filter(Boolean)
+: [];
+const cssText = safeSelectors.length > 0
+? safeSelectors.map((sel) => `${sel} { display: none !important; }`).join('\n')
 : '';
 if (styleEl.textContent !== cssText) {
 styleEl.textContent = cssText;
@@ -1894,15 +1914,15 @@ textPreview: (target.textContent || '').trim().slice(0, 60)
 if (inspectorCallback) {
 try { inspectorCallback(payload); } catch (_) { }
 }
-if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
-window.parent.postMessage({ type: 'ADAPTLAYOUT_ELEMENT_PICKED', element: payload, ...payload }, '*');
+if (isStudioFrame()) {
+postTo(window.parent, { type: 'ADAPTLAYOUT_ELEMENT_PICKED', element: payload, ...payload });
 }
 };
 boundInspectKey = (e) => {
 if (e.key === 'Escape') {
 disableInspector();
-if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
-window.parent.postMessage({ type: 'ADAPTLAYOUT_INSPECT_STATE', enabled: false }, '*');
+if (isStudioFrame()) {
+postTo(window.parent, { type: 'ADAPTLAYOUT_INSPECT_STATE', enabled: false });
 }
 }
 };
@@ -1912,17 +1932,23 @@ document.addEventListener('keydown', boundInspectKey, true);
 }
 function postTo(target, msg) {
 try {
+const origin = getSameOrigin();
+if (!origin || !isStudioFrame()) return;
 if (target && typeof target.postMessage === 'function') {
-target.postMessage(msg, '*');
+target.postMessage(msg, origin);
 }
 } catch (_) {
 }
 }
 function onStudioMessage(event) {
+if (!isStudioFrame()) return;
+const expectedOrigin = getSameOrigin();
+if (!expectedOrigin || event.origin !== expectedOrigin) return;
+if (event.source !== window.parent) return;
 const msg = event && event.data;
 if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
 if (!msg.type.startsWith('ADAPTLAYOUT_')) return;
-const replyTarget = event.source || (typeof window !== 'undefined' ? window.parent : null);
+const replyTarget = window.parent;
 if (msg.type === 'ADAPTLAYOUT_APPLY_CONFIG') {
 if (msg.config) {
 explicitConfigSet = true;
@@ -1994,7 +2020,7 @@ enabled: inspectorActive
 }
 }
 function emitReady() {
-if (typeof window !== 'undefined' && window.parent && window.parent !== window) {
+if (isStudioFrame()) {
 postTo(window.parent, {
 type: 'ADAPTLAYOUT_READY',
 version: core.VERSION,
@@ -2011,7 +2037,9 @@ window.addEventListener('orientationchange', scheduleApply, { passive: true });
 if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
 window.visualViewport.addEventListener('resize', scheduleApply, { passive: true });
 }
+if (isStudioFrame()) {
 window.addEventListener('message', onStudioMessage);
+}
 if (typeof document !== 'undefined' && document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded', () => {
 if (!explicitConfigSet) {

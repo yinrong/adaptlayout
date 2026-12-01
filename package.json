@@ -1,6 +1,6 @@
 {
   "name": "adaptlayout",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency diagonal readability standard (G-STD), best-fit sparse override layout engine, closed-loop auto-fit solver, and multi-device visual studio.",
   "type": "module",
   "license": "MIT",

@@ -27,7 +27,7 @@ function test(name, fn) {
 console.log('=== AdaptLayout Core Solver, Matcher & Auto-Fit Unit Tests ===');
 
 test('exports version, G-STD version, 6 archetypes, and 11 default devices', () => {
-  assert.equal(VERSION, '1.0.0');
+  assert.equal(VERSION, '1.0.1');
   assert.equal(GSTD_VERSION, 'G-STD-1.0');
   assert.equal(PROFILES.length, 6);
   assert.equal(DEFAULT_DEVICES.length, 11);

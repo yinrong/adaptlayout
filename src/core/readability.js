@@ -5,7 +5,7 @@
  * diagonal: dv = clamp(hypot(vw, vh), diagMin, diagMax) / 100.
  */
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 export const GSTD_VERSION = 'G-STD-1.0';
 
 export const PROFILES = [

@@ -280,7 +280,7 @@
             deviceId: did,
             pageId: state.activePageId,
             config: state.config,
-          }, '*');
+          }, window.location.origin);
         }
       } catch (_) {}
     });
@@ -296,7 +296,7 @@
             type: 'ADAPTLAYOUT_INSPECT_MODE',
             deviceId: did,
             enabled: state.inspectMode,
-          }, '*');
+          }, window.location.origin);
         }
       } catch (_) {}
     });
@@ -318,7 +318,7 @@
             type: 'ADAPTLAYOUT_REQUEST_AUDIT',
             deviceId: did,
             pageId: state.activePageId,
-          }, '*');
+          }, window.location.origin);
         }
       } catch (_) {}
     });
@@ -494,7 +494,7 @@
               type: 'ADAPTLAYOUT_INSPECT_MODE',
               deviceId: dev.id,
               enabled: true,
-            }, '*');
+            }, window.location.origin);
           } catch (_) {}
         }
       });
@@ -733,7 +733,7 @@
         pageId: state.activePageId,
         scope: state.scope === 'global' ? 'archetype' : state.scope,
         maxSteps: 6,
-      }, '*');
+      }, window.location.origin);
     });
     showToast('✨ 正在自动求解 ' + sent + ' 台设备布局...');
   }

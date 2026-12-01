@@ -1,4 +1,4 @@
-/* AdaptLayout v1.0.0 | MIT License | https://github.com/yinrong/adaptlayout */
+/* AdaptLayout v1.0.1 | MIT License | https://github.com/yinrong/adaptlayout */
 'use strict';
 
 /**
@@ -8,7 +8,7 @@
  * diagonal: dv = clamp(hypot(vw, vh), diagMin, diagMax) / 100.
  */
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const GSTD_VERSION = 'G-STD-1.0';
 
 const PROFILES = [
