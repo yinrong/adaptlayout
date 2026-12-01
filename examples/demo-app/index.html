@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdaptLayout Demo App</title>
+  <style>
+    :root {
+      /* Fallback defaults when opened standalone without AdaptLayout runtime */
+      --lp-font-min: 13px;
+      --lp-font-primary: 15px;
+      --lp-hud-btn-h: 44px;
+      --lp-cta-h: 52px;
+      --lp-avatar-size: 44px;
+      --lp-btn-gap: 10px;
+      --lp-density: 1;
+      --lp-main-area-boost: 1;
+
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2ff;
+      --border: #d8e0ef;
+      --text: #151c2e;
+      --muted: #4b5875;
+      --accent: #3b5bdb;
+      --accent-strong: #2b44b8;
+      --accent-soft: #e7ecff;
+      --success: #0d7a4f;
+      --success-bg: #e6f7ef;
+      --warn: #9a5400;
+      --warn-bg: #fff3db;
+      --promo-bg: linear-gradient(135deg, #273b8f 0%, #4b3da8 100%);
+      --radius: 14px;
+      --pad: clamp(6px, calc(12px * var(--lp-density, 1)), 22px);
+      --gap: clamp(6px, calc(10px * var(--lp-density, 1)), 20px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: var(--lp-font-primary, 15px);
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--pad);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(6px, calc(8px * var(--lp-density, 1)), 14px) var(--pad);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      min-width: 0;
+    }
+
+    .avatar {
+      width: var(--lp-avatar-size, 44px);
+      height: var(--lp-avatar-size, 44px);
+      min-width: var(--lp-avatar-size, 44px);
+      min-height: var(--lp-avatar-size, 44px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b5bdb, #0ca678);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: var(--lp-font-primary, 15px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(59, 91, 219, 0.25);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: var(--lp-font-primary, 15px);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: var(--lp-font-min, 13px);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 520px) {
+      .brand-meta {
+        display: none;
+      }
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, calc(var(--lp-btn-gap, 10px) * 0.7), 14px);
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: var(--lp-font-primary, 15px);
+      font-weight: 600;
+      min-height: var(--lp-hud-btn-h, 44px);
+      padding: 0 clamp(8px, calc(12px * var(--lp-density, 1)), 18px);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover, .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-soft);
+    }
+
+    button:active, .btn:active {
+      transform: translateY(1px);
+    }
+
+    .nav-btn {
+      padding: 0 clamp(8px, calc(10px * var(--lp-density, 1)), 16px);
+      font-size: var(--lp-font-min, 13px);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      min-height: var(--lp-cta-h, 52px);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      padding: 0 clamp(14px, calc(20px * var(--lp-density, 1)), 28px);
+      font-size: var(--lp-font-primary, 15px);
+      box-shadow: 0 4px 12px rgba(59, 91, 219, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    /* Optional Triage Chrome Elements (matching triageCatalog selectors) */
+    .demo-status-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #b8e6cf;
+      border-radius: 10px;
+      padding: clamp(5px, calc(7px * var(--lp-density, 1)), 12px) var(--pad);
+      font-size: var(--lp-font-min, 13px);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .demo-helper-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #f0d39a;
+      border-radius: var(--radius);
+      padding: clamp(8px, calc(10px * var(--lp-density, 1)), 16px) var(--pad);
+      font-size: var(--lp-font-min, 13px);
+      flex-shrink: 0;
+    }
+
+    .demo-promo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      background: var(--promo-bg);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: clamp(10px, calc(12px * var(--lp-density, 1)), 18px) var(--pad);
+      flex-shrink: 0;
+    }
+
+    .demo-promo-title {
+      font-size: var(--lp-font-primary, 15px);
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+
+    .demo-promo-sub {
+      font-size: var(--lp-font-min, 13px);
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    /* Main Workspace Stage */
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: var(--gap);
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    .demo-main-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--pad);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      flex: 1 1 auto;
+      min-height: calc(150px * var(--lp-main-area-boost, 1));
+    }
+
+    .stage-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      flex-wrap: wrap;
+    }
+
+    .stage-heading h1 {
+      margin: 0;
+      font-size: calc(var(--lp-font-primary, 15px) * 1.18);
+      line-height: 1.2;
+    }
+
+    .stage-desc {
+      margin: 0;
+      font-size: var(--lp-font-min, 13px);
+      color: var(--muted);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+
+    @media (min-width: 720px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: clamp(6px, calc(10px * var(--lp-density, 1)), 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: var(--lp-font-min, 13px);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-value {
+      font-size: var(--lp-font-primary, 15px);
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Interactive Board Grid */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
+      flex: 1 1 auto;
+    }
+
+    .board-tile {
+      min-height: calc(var(--lp-hud-btn-h, 44px) * 1.25 * var(--lp-main-area-boost, 1));
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--lp-font-primary, 15px);
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px;
+    }
+
+    .board-tile small {
+      font-size: var(--lp-font-min, 13px);
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .board-tile.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-strong);
+    }
+
+    /* Settings List */
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap);
+      padding: clamp(6px, calc(10px * var(--lp-density, 1)), 14px);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .setting-title {
+      font-size: var(--lp-font-primary, 15px);
+      font-weight: 600;
+    }
+
+    .setting-sub {
+      font-size: var(--lp-font-min, 13px);
+      color: var(--muted);
+    }
+
+    /* Footer Action Bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--lp-btn-gap, 10px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(6px, calc(8px * var(--lp-density, 1)), 14px) var(--pad);
+      flex-shrink: 0;
+    }
+
+    .action-bar .btn-primary {
+      flex: 1 1 auto;
+    }
+
+    /* =====================================================================
+     * Stress Scenario (?page=stress)
+     * Deliberately stacks all 3 optional triage banners + tight sub-threshold
+     * accents inside P1/P2 so Auto-Fit visibly resolves crowding & G-STD floor
+     * issues in one click (by hiding optional chrome and/or scaling macros).
+     * ===================================================================== */
+    body[data-page="stress"] .stress-helper {
+      min-height: calc(84px * var(--lp-density, 1));
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    body[data-page="stress"] .stress-helper-note {
+      font-size: calc(var(--lp-font-min, 13px) * 0.88);
+      line-height: 1.3;
+      margin: 2px 0 0;
+    }
+
+    body[data-page="stress"] .stress-promo {
+      min-height: calc(108px * var(--lp-density, 1));
+      flex-wrap: wrap;
+    }
+
+    body[data-page="stress"] .stress-promo-btn {
+      min-height: calc(var(--lp-hud-btn-h, 44px) * 0.84);
+      font-size: calc(var(--lp-font-min, 13px) * 0.88);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+
+    body[data-page="stress"] .stress-status {
+      min-height: calc(52px * var(--lp-density, 1));
+    }
+
+    body[data-page="stress"] .stress-stage {
+      min-height: calc(220px * var(--lp-main-area-boost, 1));
+    }
+
+    .toast {
+      font-size: var(--lp-font-min, 13px);
+      color: var(--accent-strong);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body data-page="home">
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="avatar" aria-label="User Avatar">AL</div>
+        <div class="brand-meta">
+          <span class="brand-title">AdaptLayout</span>
+          <span class="brand-sub" id="brand-archetype">G-STD Live Demo</span>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Demo pages">
+        <button type="button" class="nav-btn active" data-nav-page="home">Home</button>
+        <button type="button" class="nav-btn" data-nav-page="board">Board</button>
+        <button type="button" class="nav-btn" data-nav-page="settings">Settings</button>
+        <button type="button" class="nav-btn" data-nav-page="stress">Stress</button>
+      </nav>
+    </header>
+
+    <!-- ===================== PAGE: HOME ===================== -->
+    <section class="view-section active" data-view="home" aria-label="Home View">
+      <div class="demo-status-pill" data-triage-role="status">
+        <span id="home-status-text">G-STD Ready</span>
+        <span id="home-viewport-badge">--</span>
+      </div>
+
+      <main class="demo-main-stage" data-adapt-main="true">
+        <div class="stage-heading">
+          <h1>Adaptive Workspace</h1>
+          <span class="toast" id="home-toast" role="status"></span>
+        </div>
+        <p class="stage-desc">
+          Typography, touch targets, avatars, and spacing scale continuously with screen diagonal <code>dv</code>.
+        </p>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Archetype</span>
+            <span class="metric-value" data-live="archetype">detecting</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Viewport</span>
+            <span class="metric-value" data-live="viewport">--</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">--lp-font-min</span>
+            <span class="metric-value" data-live="fontMin">--</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">--lp-cta-h</span>
+            <span class="metric-value" data-live="ctaH">--</span>
+          </div>
+        </div>
+      </main>
+
+      <footer class="action-bar">
+        <button type="button" class="btn-primary" data-adapt-role="cta" id="btn-home-start">Start Session</button>
+        <button type="button" id="btn-home-board">Open Board</button>
+      </footer>
+    </section>
+
+    <!-- ===================== PAGE: BOARD ===================== -->
+    <section class="view-section" data-view="board" aria-label="Board View">
+      <div class="demo-status-pill" data-triage-role="status">
+        <span>Interactive Tile Board</span>
+        <span id="board-selected-count">Selected: 1</span>
+      </div>
+
+      <main class="demo-main-stage" data-adapt-main="true">
+        <div class="stage-heading">
+          <h1>Match Stage</h1>
+          <span class="stage-desc" id="board-status">Tap tiles to select</span>
+        </div>
+        <div class="board-grid" id="board-grid">
+          <button type="button" class="board-tile selected" data-tile="1"><span>East</span><small>Tile 1</small></button>
+          <button type="button" class="board-tile" data-tile="2"><span>South</span><small>Tile 2</small></button>
+          <button type="button" class="board-tile" data-tile="3"><span>West</span><small>Tile 3</small></button>
+          <button type="button" class="board-tile" data-tile="4"><span>North</span><small>Tile 4</small></button>
+          <button type="button" class="board-tile" data-tile="5"><span>Dragon</span><small>Tile 5</small></button>
+          <button type="button" class="board-tile" data-tile="6"><span>Bonus</span><small>Tile 6</small></button>
+        </div>
+      </main>
+
+      <footer class="action-bar">
+        <button type="button" class="btn-primary" data-adapt-role="cta" id="btn-board-confirm">Confirm Move</button>
+        <button type="button" id="btn-board-reset">Reset</button>
+      </footer>
+    </section>
+
+    <!-- ===================== PAGE: SETTINGS ===================== -->
+    <section class="view-section" data-view="settings" aria-label="Settings View">
+      <div class="demo-status-pill" data-triage-role="status">
+        <span>Layout Preferences</span>
+        <span data-live="archetype">detecting</span>
+      </div>
+
+      <main class="demo-main-stage" data-adapt-main="true">
+        <div class="stage-heading">
+          <h1>Display Settings</h1>
+          <span class="toast" id="settings-toast" role="status"></span>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">High Contrast Focus</span>
+              <span class="setting-sub">Keep primary action rings prominent</span>
+            </div>
+            <button type="button" class="toggle-btn" data-toggle="contrast" aria-pressed="true">On</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">Auto Triage Chrome</span>
+              <span class="setting-sub">Yield optional banners on tight viewports</span>
+            </div>
+            <button type="button" class="toggle-btn" data-toggle="triage" aria-pressed="true">On</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">Compact Telemetry</span>
+              <span class="setting-sub">Show viewport &amp; dv metrics inline</span>
+            </div>
+            <button type="button" class="toggle-btn" data-toggle="telemetry" aria-pressed="false">Off</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="action-bar">
+        <button type="button" class="btn-primary" data-adapt-role="cta" id="btn-settings-save">Save Preferences</button>
+        <button type="button" id="btn-settings-home">Back</button>
+      </footer>
+    </section>
+
+    <!-- ===================== PAGE: STRESS ===================== -->
+    <section class="view-section" data-view="stress" aria-label="Stress Test View">
+      <!-- P1 optional chrome: hides first during Auto-Fit -->
+      <div class="demo-helper-tip stress-helper" data-triage-priority="1">
+        <strong>Onboarding Tip (P1 Optional Chrome)</strong>
+        <p class="stress-helper-note">
+          Stacked guidance banners crowd short foldables and wide-short outer screens until Auto-Fit trims optional chrome.
+        </p>
+      </div>
+
+      <!-- P2 optional chrome: hides second during Auto-Fit -->
+      <div class="demo-promo-banner stress-promo" data-triage-priority="2">
+        <div>
+          <p class="demo-promo-title">Seasonal Preset Pack (P2 Optional Banner)</p>
+          <p class="demo-promo-sub">Adds vertical crowding and a tight inline button until Auto-Fit solves layout pressure.</p>
+        </div>
+        <button type="button" class="stress-promo-btn" id="btn-promo-learn">Preview Pack</button>
+      </div>
+
+      <!-- P3 optional chrome: hides last during Auto-Fit -->
+      <div class="demo-status-pill stress-status" data-triage-priority="3">
+        <span>Stress Telemetry (P3)</span>
+        <span data-live="viewport">--</span>
+      </div>
+
+      <!-- Primary Stage: must stay visible and unclipped -->
+      <main class="demo-main-stage stress-stage" data-adapt-main="true">
+        <div class="stage-heading">
+          <h1>Primary Action Canvas</h1>
+          <span class="toast" id="stress-toast" role="status"></span>
+        </div>
+        <p class="stage-desc">
+          Run Auto-Fit in AdaptLayout Studio to automatically hide non-essential banners and satisfy G-STD floors.
+        </p>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Archetype</span>
+            <span class="metric-value" data-live="archetype">detecting</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Font Min</span>
+            <span class="metric-value" data-live="fontMin">--</span>
+          </div>
+        </div>
+      </main>
+
+      <footer class="action-bar">
+        <button type="button" class="btn-primary" data-adapt-role="cta" id="btn-stress-submit">Confirm Primary CTA</button>
+        <button type="button" id="btn-stress-reset">Reset View</button>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var VALID_PAGES = ['home', 'board', 'settings', 'stress'];
+
+      function readPageParam() {
+        var params = new URLSearchParams(window.location.search);
+        var p = (params.get('page') || 'home').toLowerCase();
+        return VALID_PAGES.indexOf(p) >= 0 ? p : 'home';
+      }
+
+      function setPage(pageId, pushUrl) {
+        var next = VALID_PAGES.indexOf(pageId) >= 0 ? pageId : 'home';
+        document.body.setAttribute('data-page', next);
+        document.documentElement.setAttribute('data-page', next);
+
+        document.querySelectorAll('.view-section').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-view') === next);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-nav-page') === next);
+        });
+
+        if (pushUrl) {
+          var url = new URL(window.location.href);
+          url.searchParams.set('page', next);
+          window.history.pushState({ page: next }, '', url.toString());
+        }
+
+        if (window.AdaptLayout && typeof window.AdaptLayout.apply === 'function') {
+          try {
+            window.AdaptLayout.apply({ pageId: next });
+          } catch (_) {
+            // Gracefully ignore if runtime manages page state automatically
+          }
+        }
+        updateLiveTelemetry();
+      }
+
+      function readCssVar(name) {
+        var val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || '--';
+      }
+
+      function updateLiveTelemetry() {
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var state = (window.AdaptLayout && typeof window.AdaptLayout.getState === 'function')
+          ? window.AdaptLayout.getState()
+          : null;
+        var archetype = (state && (state.archetype || (state.match && state.match.archetype)))
+          || document.documentElement.getAttribute('data-adapt-archetype')
+          || (window.AdaptLayout && typeof window.AdaptLayout.detectArchetype === 'function'
+            ? window.AdaptLayout.detectArchetype(vw, vh)
+            : (vw >= 960 ? 'desktop-widescreen' : (vh <= 560 ? 'wide-short-outer' : 'standard-portrait')));
+
+        var fontMin = readCssVar('--lp-font-min');
+        var ctaH = readCssVar('--lp-cta-h');
+        var vpText = vw + 'x' + vh;
+
+        document.querySelectorAll('[data-live="archetype"]').forEach(function (el) {
+          el.textContent = String(archetype);
+        });
+        document.querySelectorAll('[data-live="viewport"]').forEach(function (el) {
+          el.textContent = vpText;
+        });
+        document.querySelectorAll('[data-live="fontMin"]').forEach(function (el) {
+          el.textContent = fontMin;
+        });
+        document.querySelectorAll('[data-live="ctaH"]').forEach(function (el) {
+          el.textContent = ctaH;
+        });
+
+        var brandArch = document.getElementById('brand-archetype');
+        if (brandArch) brandArch.textContent = String(archetype);
+        var homeVp = document.getElementById('home-viewport-badge');
+        if (homeVp) homeVp.textContent = vpText;
+      }
+
+      // Navigation handlers
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setPage(btn.getAttribute('data-nav-page'), true);
+        });
+      });
+
+      // Interactive view controls
+      var btnHomeStart = document.getElementById('btn-home-start');
+      if (btnHomeStart) {
+        btnHomeStart.addEventListener('click', function () {
+          var toast = document.getElementById('home-toast');
+          if (toast) toast.textContent = 'Session started';
+        });
+      }
+      var btnHomeBoard = document.getElementById('btn-home-board');
+      if (btnHomeBoard) {
+        btnHomeBoard.addEventListener('click', function () { setPage('board', true); });
+      }
+
+      document.querySelectorAll('.board-tile').forEach(function (tile) {
+        tile.addEventListener('click', function () {
+          tile.classList.toggle('selected');
+          var count = document.querySelectorAll('.board-tile.selected').length;
+          var el = document.getElementById('board-selected-count');
+          if (el) el.textContent = 'Selected: ' + count;
+        });
+      });
+
+      var btnBoardConfirm = document.getElementById('btn-board-confirm');
+      if (btnBoardConfirm) {
+        btnBoardConfirm.addEventListener('click', function () {
+          var count = document.querySelectorAll('.board-tile.selected').length;
+          var el = document.getElementById('board-status');
+          if (el) el.textContent = 'Confirmed ' + count + ' tile(s)';
+        });
+      }
+      var btnBoardReset = document.getElementById('btn-board-reset');
+      if (btnBoardReset) {
+        btnBoardReset.addEventListener('click', function () {
+          document.querySelectorAll('.board-tile').forEach(function (tile, idx) {
+            tile.classList.toggle('selected', idx === 0);
+          });
+          var el = document.getElementById('board-selected-count');
+          if (el) el.textContent = 'Selected: 1';
+        });
+      }
+
+      document.querySelectorAll('.toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', String(next));
+          btn.textContent = next ? 'On' : 'Off';
+        });
+      });
+
+      var btnSettingsSave = document.getElementById('btn-settings-save');
+      if (btnSettingsSave) {
+        btnSettingsSave.addEventListener('click', function () {
+          var toast = document.getElementById('settings-toast');
+          if (toast) toast.textContent = 'Preferences saved';
+        });
+      }
+      var btnSettingsHome = document.getElementById('btn-settings-home');
+      if (btnSettingsHome) {
+        btnSettingsHome.addEventListener('click', function () { setPage('home', true); });
+      }
+
+      var btnStressSubmit = document.getElementById('btn-stress-submit');
+      if (btnStressSubmit) {
+        btnStressSubmit.addEventListener('click', function () {
+          var toast = document.getElementById('stress-toast');
+          if (toast) toast.textContent = 'Action confirmed';
+        });
+      }
+      var btnStressReset = document.getElementById('btn-stress-reset');
+      if (btnStressReset) {
+        btnStressReset.addEventListener('click', function () {
+          var toast = document.getElementById('stress-toast');
+          if (toast) toast.textContent = '';
+        });
+      }
+
+      // Observe live CSS variable updates pushed from AdaptLayout Studio
+      var observer = new MutationObserver(updateLiveTelemetry);
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['style', 'data-adapt-archetype', 'data-archetype']
+      });
+
+      window.addEventListener('resize', updateLiveTelemetry);
+      window.addEventListener('popstate', function () {
+        setPage(readPageParam(), false);
+      });
+      window.addEventListener('adaptlayout:applied', updateLiveTelemetry);
+
+      setPage(readPageParam(), false);
+      window.__DEMO_APP__ = { setPage: setPage, updateLiveTelemetry: updateLiveTelemetry };
+    })();
+  </script>
+</body>
+</html>

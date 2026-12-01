@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "appName": "AdaptLayout Demo",
+  "cssPrefix": "--lp-",
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home",
+      "path": "/?page=home",
+      "description": "Balanced dashboard overview consuming G-STD variables."
+    },
+    {
+      "id": "board",
+      "name": "Board",
+      "path": "/?page=board",
+      "description": "Interactive card workspace with primary stage and action bar."
+    },
+    {
+      "id": "stress",
+      "name": "Stress",
+      "path": "/?page=stress",
+      "description": "High-density chrome crowding scenario resolved by Auto-Fit triage and scaling."
+    }
+  ],
+  "devices": [
+    {
+      "id": "iphone-se",
+      "name": "iPhone SE",
+      "width": 375,
+      "height": 667,
+      "dpr": 2,
+      "archetype": "compact-portrait"
+    },
+    {
+      "id": "iphone-15",
+      "name": "iPhone 15",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "archetype": "standard-portrait"
+    },
+    {
+      "id": "xiaomi-fold-outer",
+      "name": "Fold Outer (Wide Short)",
+      "width": 412,
+      "height": 520,
+      "dpr": 3,
+      "archetype": "wide-short-outer"
+    },
+    {
+      "id": "fold-inner-sq",
+      "name": "Fold Inner (Square)",
+      "width": 760,
+      "height": 800,
+      "dpr": 2,
+      "archetype": "fold-inner-square"
+    },
+    {
+      "id": "fold-land-hd",
+      "name": "Fold Landscape HD",
+      "width": 1220,
+      "height": 650,
+      "dpr": 2,
+      "archetype": "desktop-widescreen"
+    },
+    {
+      "id": "desktop-1280",
+      "name": "Desktop 1280",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "archetype": "desktop-widescreen"
+    }
+  ],
+  "triageCatalog": [
+    {
+      "selector": ".demo-helper-tip",
+      "label": "Helper Tip Banner",
+      "priority": 1,
+      "reason": "Secondary onboarding tip; hide first when vertical space is constrained."
+    },
+    {
+      "selector": ".demo-promo-banner",
+      "label": "Promo Banner",
+      "priority": 2,
+      "reason": "Optional promotional strip that crowds the primary workspace."
+    },
+    {
+      "selector": ".demo-status-pill",
+      "label": "Live Status Pill",
+      "priority": 3,
+      "reason": "Ambient telemetry strip; hide last to free workspace height."
+    }
+  ],
+  "overrides": {
+    "global": {},
+    "archetypes": {},
+    "pages": {},
+    "devices": {}
+  }
+}

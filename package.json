@@ -1,0 +1,52 @@
+{
+  "name": "adaptlayout",
+  "version": "1.0.0",
+  "description": "Zero-dependency diagonal readability standard (G-STD), best-fit sparse override layout engine, closed-loop auto-fit solver, and multi-device visual studio.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yinrong/adaptlayout.git"
+  },
+  "bin": {
+    "adaptlayout": "./bin/adaptlayout.mjs"
+  },
+  "main": "./dist/adaptlayout-core.cjs",
+  "module": "./dist/adaptlayout-core.mjs",
+  "exports": {
+    ".": {
+      "import": "./dist/adaptlayout-core.mjs",
+      "require": "./dist/adaptlayout-core.cjs"
+    },
+    "./runtime": "./dist/adaptlayout-runtime.js",
+    "./studio": "./src/studio/server.mjs",
+    "./core": "./src/core/index.js"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "src/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node tests/core.test.mjs",
+    "studio:demo": "node bin/adaptlayout.mjs studio --demo"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "responsive",
+    "layout",
+    "readability",
+    "foldable",
+    "css-variables",
+    "autofit",
+    "viewport",
+    "zero-dependency"
+  ]
+}

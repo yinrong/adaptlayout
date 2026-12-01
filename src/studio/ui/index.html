@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdaptLayout Studio — Multi-Device G-STD Workbench</title>
+  <link rel="stylesheet" href="/__adaptlayout__/studio.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Workbench Toolbar -->
+    <header class="topbar" data-studio="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="AdaptLayout G-STD Multi-Device Studio">
+          <span class="brand-mark">AL</span>
+          <div class="brand-text">
+            <span class="brand-name">AdaptLayout</span>
+            <span class="brand-sub" data-studio="app-meta">G-STD Studio</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <nav class="page-tabs" data-studio="page-tabs" aria-label="页面切换"></nav>
+
+        <form class="path-form" data-studio="path-form">
+          <input
+            type="text"
+            class="path-input"
+            data-studio="custom-path"
+            placeholder="/?page=..."
+            aria-label="自定义路径"
+            spellcheck="false"
+          >
+          <button type="submit" class="btn btn-ghost btn-xs" title="导航所有设备到该路径">前往</button>
+        </form>
+      </div>
+
+      <div class="topbar-center">
+        <label class="filter-wrap">
+          <span class="sr-only">设备分组筛选</span>
+          <select class="select-input" data-studio="group-filter" aria-label="设备分组筛选">
+            <option value="all">全部设备</option>
+            <option value="portrait">竖屏手机</option>
+            <option value="foldable">折叠屏</option>
+            <option value="landscape">横屏</option>
+            <option value="desktop">桌面端</option>
+            <option value="failing">仅有问题</option>
+          </select>
+        </label>
+
+        <label class="zoom-wrap" title="多机墙预览缩放比例">
+          <span class="zoom-label">缩放</span>
+          <input
+            type="range"
+            min="0.40"
+            max="1.00"
+            step="0.02"
+            value="0.52"
+            data-studio="zoom-slider"
+            aria-label="多机墙缩放"
+          >
+          <span class="zoom-value" data-studio="zoom-value">52%</span>
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-accent" data-studio="btn-autofit-all" title="对当前页面所有存在问题的设备自动求解">
+          ✨ 自动调整全部
+        </button>
+
+        <button type="button" class="btn btn-secondary" data-studio="btn-inspect" aria-pressed="false" title="在任意设备画面中点选元素进行微调">
+          🎯 点选元素
+        </button>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-ghost btn-icon" data-studio="btn-undo" disabled title="撤销 (Ctrl+Z)">↶</button>
+          <button type="button" class="btn btn-ghost btn-icon" data-studio="btn-redo" disabled title="重做 (Ctrl+Y)">↷</button>
+        </div>
+
+        <span class="override-badge" data-studio="override-badge" title="当前生效的手工/自动稀疏覆盖数量">0 项覆盖</span>
+
+        <button type="button" class="btn btn-primary" data-studio="btn-save" title="将稀疏覆盖保存至 adaptlayout.config.json (Ctrl+S)">
+          保存
+        </button>
+        <button type="button" class="btn btn-secondary" data-studio="btn-export" title="查看并导出静态 CSS">
+          导出 CSS
+        </button>
+        <button type="button" class="btn btn-danger-ghost" data-studio="btn-reset" title="清空所有稀疏覆盖并恢复 G-STD 默认">
+          重置
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Area: Multi-Phone Wall + Minimal-Edit Sidebar -->
+    <div class="workspace">
+      <main class="wall-stage">
+        <div class="wall-summary" data-studio="wall-summary">
+          <div class="summary-left">
+            <span class="summary-pill" data-studio="summary-pass">PASS 0</span>
+            <span class="summary-pill is-warn" data-studio="summary-fail">待修 0</span>
+            <span class="summary-hint" data-studio="summary-hint">点击设备卡片可选中调优，点击状态角标展开体检详情</span>
+          </div>
+          <div class="summary-right">
+            <button type="button" class="btn btn-ghost btn-xs" data-studio="btn-reaudit" title="重新触发所有设备体检">↻ 重新体检</button>
+          </div>
+        </div>
+
+        <div class="device-wall" data-studio="device-wall"></div>
+      </main>
+
+      <aside class="editor-panel" data-studio="editor-panel">
+        <!-- Context Banner -->
+        <section class="panel-section context-section">
+          <div class="section-head">
+            <h2>生效范围</h2>
+            <span class="scope-impact" data-studio="scope-impact">生效范围：影响 0 台设备</span>
+          </div>
+
+          <div class="selected-context" data-studio="selected-context">
+            <span class="ctx-device" data-studio="ctx-device">未选择设备</span>
+            <span class="ctx-arch" data-studio="ctx-arch">—</span>
+            <span class="ctx-page" data-studio="ctx-page">home</span>
+          </div>
+
+          <div class="scope-tabs" data-studio="scope-tabs" role="tablist" aria-label="覆盖作用域">
+            <button type="button" class="scope-tab" data-scope="global" role="tab">全局</button>
+            <button type="button" class="scope-tab is-active" data-scope="archetype" role="tab">设备原型</button>
+            <button type="button" class="scope-tab" data-scope="page-archetype" role="tab">页面×原型</button>
+            <button type="button" class="scope-tab" data-scope="device" role="tab">当前设备</button>
+          </div>
+        </section>
+
+        <!-- 5 Macro Sliders -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>宏参数微调</h2>
+            <button type="button" class="link-btn" data-studio="btn-clear-scope">重置当前层</button>
+          </div>
+
+          <div class="macro-list">
+            <div class="macro-row">
+              <div class="macro-meta">
+                <label for="macro-textScale">字号缩放 <code>textScale</code></label>
+                <span class="macro-val" data-macro-value="textScale">1.00</span>
+              </div>
+              <input id="macro-textScale" type="range" min="0.85" max="1.45" step="0.01" value="1.00" data-macro="textScale">
+            </div>
+
+            <div class="macro-row">
+              <div class="macro-meta">
+                <label for="macro-btnScale">按钮热区 <code>btnScale</code></label>
+                <span class="macro-val" data-macro-value="btnScale">1.00</span>
+              </div>
+              <input id="macro-btnScale" type="range" min="0.90" max="1.40" step="0.01" value="1.00" data-macro="btnScale">
+            </div>
+
+            <div class="macro-row">
+              <div class="macro-meta">
+                <label for="macro-visualScale">视觉元素 <code>visualScale</code></label>
+                <span class="macro-val" data-macro-value="visualScale">1.00</span>
+              </div>
+              <input id="macro-visualScale" type="range" min="0.85" max="1.45" step="0.01" value="1.00" data-macro="visualScale">
+            </div>
+
+            <div class="macro-row">
+              <div class="macro-meta">
+                <label for="macro-density">紧凑密度 <code>density</code></label>
+                <span class="macro-val" data-macro-value="density">1.00</span>
+              </div>
+              <input id="macro-density" type="range" min="0.65" max="1.30" step="0.01" value="1.00" data-macro="density">
+            </div>
+
+            <div class="macro-row">
+              <div class="macro-meta">
+                <label for="macro-mainAreaBoost">主区拓展 <code>mainAreaBoost</code></label>
+                <span class="macro-val" data-macro-value="mainAreaBoost">0</span>
+              </div>
+              <input id="macro-mainAreaBoost" type="range" min="0" max="16" step="1" value="0" data-macro="mainAreaBoost">
+            </div>
+          </div>
+        </section>
+
+        <!-- Content Triage -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>信息取舍（当前范围隐藏）</h2>
+            <span class="section-sub">勾选即隐藏</span>
+          </div>
+          <div class="triage-list" data-studio="triage-list"></div>
+        </section>
+
+        <!-- Inspected Element Card -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>点选元素检查器</h2>
+            <span class="section-sub" data-studio="inspect-state">未开启</span>
+          </div>
+          <div class="inspector-card" data-studio="inspector-card">
+            <p class="inspector-empty">点击顶部「🎯 点选元素」，然后在任意设备画面中点击控件即可单点放大字号、增大热区或按范围隐藏。</p>
+          </div>
+        </section>
+
+        <!-- Sparse Diff Preview -->
+        <section class="panel-section diff-section">
+          <div class="section-head">
+            <h2>稀疏覆盖 Diff</h2>
+            <span class="section-sub">仅保存非默认差异</span>
+          </div>
+          <pre class="diff-preview" data-studio="diff-preview">{}</pre>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Export CSS Modal -->
+  <div class="modal-backdrop" data-studio="export-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-header">
+        <h3 id="export-modal-title">导出静态 CSS（G-STD + 稀疏覆盖）</h3>
+        <button type="button" class="btn btn-ghost btn-xs" data-studio="export-close">✕</button>
+      </div>
+      <pre class="export-code" data-studio="export-code"></pre>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-studio="export-copy">复制 CSS</button>
+        <a class="btn btn-primary" data-studio="export-download" href="/__adaptlayout__/api/export/css" download="adaptlayout.css">下载 adaptlayout.css</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" data-studio="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/__adaptlayout__/studio.js"></script>
+</body>
+</html>
